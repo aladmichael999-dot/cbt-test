@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT Examination</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#718db0;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    width:90%;
+    max-width:650px;
+    background:rgb(216, 163, 205);
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+h2{
+    color:#2c3e50;
+    margin-bottom:10px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+#timer{
+    margin:10px 0;
+    font-weight:bold;
+    color:#e74c3c;
+}
+
+.question{
+    margin:15px 0;
+    font-size:18px;
+}
+
+.options label{
+    display:block;
+    padding:8px;
+    margin:6px 0;
+    border:1px solid #ddd;
+    border-radius:6px;
+    cursor:pointer;
+}
+.options label:hover{
+    background-color: #e74c3c;
+}
+button{
+    padding:10px 15px;
+    margin-top:10px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.next{background:#3498db;color:white;}
+.prev{background:#bdc3c7;}
+.submit{background:#2ecc71;color:white;}
+
+.result{
+    text-align:center;
+    font-size:20px;
+    color:#2c3e50;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Computer Based Test</h2>
+
+<div id="startScreen">
+<input type="text" id="studentName" placeholder="Enter your full name">
+<button class="next" onclick="startExam()">Start Exam</button>
+</div>
+
+<div id="quizBox" style="display:none;">
+<div id="timer">Time Left: 30:00</div>
+<div id="studentDisplay"></div>
+<div id="questionNumber"></div>
+<div class="question" id="questionText"></div>
+<div class="options" id="optionsBox"></div>
+
+<button class="prev" onclick="prevQuestion()">Previous</button>
+<button class="next" onclick="nextQuestion()">Next</button>
+<button class="submit" onclick="submitTest()">Submit</button>
+</div>
+
+<div id="resultBox" class="result" style="display:none;"></div>
+
+</div>
+
+<script>
+
+
+const questions = [
+{question:"HTML stands for?", options:["Hyper Trainer Marking Language","Hyper Text Markup Language","Hyper Text Marketing Language","Hyper Tool Multi Language"], correctAnswer:1},
+{question:"CSS is used for?", options:["Structure","Styling","Database","Logic"], correctAnswer:1},
+{question:"JavaScript is?", options:["Programming Language","Database","Browser","Server"], correctAnswer:0},
+{question:"who is the best tutor at SQI?", options:["Mr Wisom","Miss Anita","Miss Sekinat","Rather not say!!"], correctAnswer:0},
+{question:"Array index starts from?", options:["0","1","2","-1"], correctAnswer:0},
+{question:"DOM means?", options:["Document Object Model","Data Object Model","Design Object Model","Document Order Model"], correctAnswer:0},
+{question:"CSS property for text color?", options:["background","color","font","style"], correctAnswer:1},
+{question:"Correct variable declaration?", options:["var x","variable x","v x","declare x"], correctAnswer:0},
+{question:"Which event detects click?", options:["onchange","onmouse","onclick","onpress"], correctAnswer:2},
+{question:"who is the best tutor at SQI?", options:["Mr Wisom","Miss Anita","Miss Sekinat","Rather not say!!"], correctAnswer:0},
+{question:"JS runs in?", options:["Browser","Database","Compiler","Hardware"], correctAnswer:0},
+{question:"Which is boolean?", options:["true","yes","ok","1"], correctAnswer:0},
+{question:"Largest heading tag?", options:["h6","h1","h3","h2"], correctAnswer:1},
+{question:"CSS file extension?", options:[".css",".style",".design",".html"], correctAnswer:0},
+{question:"JS file extension?", options:[".java",".js",".script",".code"], correctAnswer:1},
+{question:"Which is a loop?", options:["for","if","switch","case"], correctAnswer:0},
+{question:"Function keyword?", options:["method","func","function","define"], correctAnswer:2},
+{question:"Console output method?", options:["print()","console.log()","echo()","write()"], correctAnswer:1},
+{question:"Which is NOT data type?", options:["String","Number","Boolean","Float"], correctAnswer:3},
+{question:"HTML is used for?", options:["Structure","Styling","Database","Animation"], correctAnswer:0}
+];
+
+
+let currentQuestion = 0;
+let userAnswers = new Array(questions.length).fill(null);
+let timeLeft = 1800;
+let studentName = "";
+
+
+
+function startExam(){
+    studentName = document.getElementById("studentName").value.trim();
+    if(!studentName) return alert("Please enter your name");
+
+    startScreen.style.display="none";
+    quizBox.style.display="block";
+    studentDisplay.textContent="Student: " + studentName;
+
+    loadQuestion();
+    startTimer();
+}
+
+
+function loadQuestion(){
+    const q = questions[currentQuestion];
+
+    questionNumber.textContent =
+        "Question " + (currentQuestion+1) + " of " + questions.length;
+
+    questionText.textContent = q.question;
+    optionsBox.innerHTML="";
+
+    q.options.forEach((opt,i)=>{
+        const checked = userAnswers[currentQuestion]===i ? "checked":"";
+        optionsBox.innerHTML += `
+        <label>
+        <input type="radio" name="option" value="${i}" ${checked}>
+        ${opt}
+        </label>`;
+    });
+}
+
+
+function saveAnswer(){
+    const selected=document.querySelector("input[name='option']:checked");
+    if(selected){
+        userAnswers[currentQuestion]=Number(selected.value);
+    }
+}
+
+
+function nextQuestion(){
+    saveAnswer();
+    if(currentQuestion<questions.length-1){
+        currentQuestion++;
+        loadQuestion();
+    }
+}
+
+function prevQuestion(){
+    saveAnswer();
+    if(currentQuestion>0){
+        currentQuestion--;
+        loadQuestion();
+    }
+}
+
+
+function submitTest(){
+    saveAnswer();
+    clearInterval(timerInterval);
+
+    let score=0;
+    questions.forEach((q,i)=>{
+        if(userAnswers[i]===q.correctAnswer) score++;
+    });
+
+    quizBox.style.display="none";
+    resultBox.style.display="block";
+    resultBox.innerHTML=`
+        <h3>${studentName}</h3>
+        <p>Score: ${score} / ${questions.length}</p>
+    `;
+}
+
+
+function startTimer(){
+    timerInterval=setInterval(()=>{
+        let m=Math.floor(timeLeft/60);
+        let s=timeLeft%60;
+
+        timer.textContent="Time Left: "+m+":"+(s<10?"0":"")+s;
+        
+        timeLeft--;
+        if(timeLeft<=0) submitTest();
+       
+    },1000);
+}
+
+</script>
+
+</body>
+</html>
